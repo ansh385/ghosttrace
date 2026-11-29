@@ -1,11 +1,24 @@
 {
   "name": "ghosttrace",
-  "version": "0.1.0",
-  "description": "A fast, local-first project scanner that surfaces structural issues, risky patterns, and project health signals.",
+  "version": "1.0.0",
+  "description": "Local-first CLI scanner for project health, risky credential patterns, duplicates, large files, environment files, and dependency signals.",
   "type": "module",
-  "bin": { "ghosttrace": "./bin/ghosttrace.js" },
-  "scripts": { "scan": "node ./bin/ghosttrace.js scan .", "test": "node --test" },
-  "keywords": ["cli", "developer-tools", "project-health", "code-analysis", "security"],
+  "bin": {
+    "ghosttrace": "./bin/ghosttrace.js"
+  },
+  "scripts": {
+    "scan": "node ./bin/ghosttrace.js scan .",
+    "test": "node --test"
+  },
+  "keywords": [
+    "cli",
+    "developer-tools",
+    "project-health",
+    "code-analysis",
+    "security"
+  ],
   "license": "MIT",
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }
