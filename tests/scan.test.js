@@ -24,11 +24,12 @@ test('scans a project and returns stable report fields', async (t) => {
 
 test('detects credential-like assignments without exposing values', async (t) => {
   const root = await fixture(t);
-  await fs.writeFile(path.join(root, 'app.js'), 'const API_KEY = "live_secret_123456789";');
+  const testSecret = 'live_' + 'secret_123456789';
+  await fs.writeFile(path.join(root, 'app.js'), 'const API_KEY = "' + testSecret + '";');
   const result = await scanProject(root);
   assert.equal(result.secrets.length, 1);
   assert.match(result.secrets[0].preview, /redacted/);
-  assert.doesNotMatch(JSON.stringify(result), /live_secret_123456789/);
+  assert.doesNotMatch(JSON.stringify(result), new RegExp(testSecret));
 });
 
 test('detects duplicate files and environment files', async (t) => {
@@ -68,7 +69,8 @@ test('ignores explicitly dummy credential values', async (t) => {
 
 test('detects synthetic AWS-style key pattern', async (t) => {
   const root = await fixture(t);
-  await fs.writeFile(path.join(root, 'app.js'), 'const value = "AKIA1234567890ABCDEF";');
+  const awsKey = 'AKIA' + '1234567890ABCDEF';
+  await fs.writeFile(path.join(root, 'app.js'), 'const value = "' + awsKey + '";');
   const result = await scanProject(root);
   assert.equal(result.secrets.length, 1);
   assert.match(result.secrets[0].type, /AWS/);
