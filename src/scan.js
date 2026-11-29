@@ -61,7 +61,7 @@ export async function scanProject(input = '.') {
   const hashes = new Map();
   for (const file of files) {
     if (!file.size || file.size > 2_000_000) continue;
-    const hash = crypto.createHash('sha1').update(await fs.readFile(file.full)).digest('hex();
+    const hash = crypto.createHash('sha1').update(await fs.readFile(file.full)).digest('hex');
     const group = hashes.get(hash) || [];
     group.push(file.path);
     hashes.set(hash, group);
