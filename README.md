@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="https://raw.githubusercontent.com/ansh385/ghosttrace/main/ghosttrace-mark.svg" width="180" alt="GhostTrace mark">
+
 # GhostTrace
 
 **Local-first CLI scanner for project health and security signals.**
@@ -15,6 +17,15 @@ Scan codebases for credential-like patterns, duplicate files, environment files,
 **[npm package](https://www.npmjs.com/package/@anshgajjar/ghosttrace) · [GitHub repository](https://github.com/ansh385/ghosttrace) · [v1.0.0 release](https://github.com/ansh385/ghosttrace/releases/tag/v1.0.0)**
 
 </div>
+
+<p align="center"><img src="https://raw.githubusercontent.com/ansh385/ghosttrace/main/ghosttrace-demo.svg" width="100%" alt="Animated GhostTrace terminal scan preview"></p>
+
+## Visual preview
+
+GhostTrace has a terminal-first workflow. This animated preview illustrates the scan report layout and green-on-dark visual style.
+
+<p align="center"><img src="https://raw.githubusercontent.com/ansh385/ghosttrace/main/ghosttrace-demo.svg" width="100%" alt="Animated GhostTrace scan preview"></p>
+
 
 ## What is GhostTrace?
 
