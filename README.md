@@ -6,20 +6,27 @@
 
 Scan codebases for credential-like patterns, duplicate files, environment files, large files, dependency signals, and more — directly from your terminal.
 
-[![Version](https://img.shields.io/badge/version-1.0.0-63e69a?style=for-the-badge)](https://github.com/ansh385/ghosttrace/releases/tag/v1.0.0)
+[![npm version](https://img.shields.io/npm/v/@anshgajjar/ghosttrace?style=for-the-badge)](https://www.npmjs.com/package/@anshgajjar/ghosttrace)
+[![npm downloads](https://img.shields.io/npm/dm/@anshgajjar/ghosttrace?style=for-the-badge)](https://www.npmjs.com/package/@anshgajjar/ghosttrace)
+[![Version](https://img.shields.io/badge/stable-1.0.0-63e69a?style=for-the-badge)](https://github.com/ansh385/ghosttrace/releases/tag/v1.0.0)
 [![Node](https://img.shields.io/badge/Node.js-18%2B-43853d?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-64748b?style=for-the-badge)](LICENSE)
 
+**[npm package](https://www.npmjs.com/package/@anshgajjar/ghosttrace) · [GitHub repository](https://github.com/ansh385/ghosttrace) · [v1.0.0 release](https://github.com/ansh385/ghosttrace/releases/tag/v1.0.0)**
+
 </div>
 
-## Why GhostTrace?
+## What is GhostTrace?
 
-A quick local scan that gives you useful project signals without uploading your code or setting up a heavyweight tool.
+GhostTrace is a local-first command-line tool that gives developers a quick overview of a project's health and potential risk signals. It scans project files locally and produces readable findings without uploading the code.
+
+## Why GhostTrace?
 
 - **Local-first** — scans your project on your machine.
 - **Privacy-minded** — no telemetry or network requests from the scanner.
 - **Fast overview** — inventory, stack hints, findings, and a heuristic health score.
 - **Readable output** — terminal report, JSON output, or Markdown report.
+- **Easy to run** — install globally from npm and scan a folder with a single command.
 
 ## Features
 
@@ -38,7 +45,60 @@ A quick local scan that gives you useful project signals without uploading your 
 
 - Node.js 18 or newer
 
-## Install
+## Install from npm
+
+Install GhostTrace globally:
+
+```bash
+npm install -g @anshgajjar/ghosttrace
+```
+
+Check the installed version:
+
+```bash
+ghosttrace --version
+```
+
+## Quick start
+
+Scan the current project directory:
+
+```bash
+ghosttrace scan .
+```
+
+Scan a specific project folder:
+
+```bash
+ghosttrace scan ./path/to/project
+```
+
+You can also use the shortcut syntax:
+
+```bash
+ghosttrace ./path/to/project
+```
+
+## CLI options
+
+```bash
+# Standard terminal report
+ghosttrace scan .
+
+# JSON output
+ghosttrace scan . --json
+
+# Write a Markdown report to ghosttrace-report.md
+ghosttrace scan . --md
+
+# Help and version
+ghosttrace --help
+ghosttrace --version
+```
+
+## Install from source
+
+If you want to work on GhostTrace itself:
 
 ```bash
 git clone https://github.com/ansh385/ghosttrace.git
@@ -46,48 +106,10 @@ cd ghosttrace
 npm install
 ```
 
-## Quick start
-
-Scan the current project:
+Run the scanner from source:
 
 ```bash
 node bin/ghosttrace.js scan .
-```
-
-Scan another folder:
-
-```bash
-node bin/ghosttrace.js scan ./path/to/project
-```
-
-Shortcut syntax:
-
-```bash
-node bin/ghosttrace.js ./path/to/project
-```
-
-## CLI options
-
-```bash
-# Terminal report
-node bin/ghosttrace.js scan .
-
-# JSON output
-node bin/ghosttrace.js scan . --json
-
-# Write a Markdown report to ghosttrace-report.md
-node bin/ghosttrace.js scan . --md
-
-# Help and version
-node bin/ghosttrace.js --help
-node bin/ghosttrace.js --version
-```
-
-Optionally, link the CLI globally from the cloned repository:
-
-```bash
-npm link
-ghosttrace scan ./path/to/project
 ```
 
 ## Example output
@@ -137,6 +159,8 @@ Use GhostTrace alongside tests, linting, dependency auditing, dedicated security
 
 ## Development
 
+Run the test suite:
+
 ```bash
 npm test
 ```
@@ -146,6 +170,13 @@ The test suite uses Node's built-in test runner. CI checks Node.js 18, 20, 22, a
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Use synthetic credentials in tests and issues — never commit real secrets.
+
+## Release
+
+GhostTrace **v1.0.0** is the first stable npm release.
+
+- [npm package](https://www.npmjs.com/package/@anshgajjar/ghosttrace)
+- [GitHub Release v1.0.0](https://github.com/ansh385/ghosttrace/releases/tag/v1.0.0)
 
 ## License
 
