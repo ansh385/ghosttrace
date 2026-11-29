@@ -86,8 +86,8 @@ export async function scanProject(input = '.') {
   const healthScore = Math.max(0, 100 - Math.min(35, secrets.length * 15) - Math.min(10, duplicateFiles.length * 3) - Math.min(10, largeFiles.length * 2) - Math.min(10, envFiles.length * 5) - Math.min(15, unusedDependencies.length * 2));
   const stack = [];
   if (paths.includes('package.json')) stack.push('Node.js');
-  if (paths.some(file => file.includes('vite.config.')) stack.push('Vite');
-  if (paths.some(file => file.includes('next.config.')) stack.push('Next.js');
+  if (paths.some(file => file.includes('vite.config.'))) stack.push('Vite');
+  if (paths.some(file => file.includes('next.config.'))) stack.push('Next.js');
   if (paths.includes('tsconfig.json')) stack.push('TypeScript');
   if (paths.includes('requirements.txt') || paths.includes('pyproject.toml')) stack.push('Python');
 
