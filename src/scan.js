@@ -51,7 +51,7 @@ export async function scanProject(input = '.') {
       const match = secretPattern.exec(line);
       if (!match) continue;
       const value = (match[1] || match[2] || '').trim();
-      if (/^(?:your[_-]?|replace[_-]?me|placeholder|example|test|dummy|changeme|xxxx)/i.test(value)) continue;
+      if (/^(?:your[_-]?|replace[_-]?me|placeholder|example|test|dummy|fake|changeme|xxxx)/i.test(value)) continue;
       if (/^(?:true|false|null|undefined)$/i.test(value)) continue;
       secrets.push({ file, line: i + 1, type: 'Possible credential assignment', preview: 'Credential-like assignment detected (value redacted)' });
     }
