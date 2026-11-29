@@ -47,13 +47,14 @@ export async function scanProject(input = '.') {
     const lines = text.split('\n');
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
+      if (/pattern|regexp|regex/i.test(line)) continue;
       secretPattern.lastIndex = 0;
       const match = secretPattern.exec(line);
       if (!match) continue;
       const value = (match[1] || match[2] || '').trim();
       if (/^(?:your[_-]?|replace[_-]?me|placeholder|example|test|dummy|changeme|xxxx)/i.test(value)) continue;
       if (/^(?:true|false|null|undefined)$/i.test(value)) continue;
-      secrets.push({ file, line: i + 1, type: 'Possible credential assignment', preview: line.trim().slice(0, 120) });
+      secrets.push({ file, line: i + 1, type: 'Possible credential assignment', preview: 'Credential-like assignment detected (value redacted)' });
     }
   }
 
