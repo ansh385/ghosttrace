@@ -24,7 +24,7 @@ test('scans a project and returns stable report fields', async (t) => {
 
 test('detects credential-like assignments without exposing values', async (t) => {
   const root = await fixture(t);
-  await fs.writeFile(path.join(root, 'app.js'), 'const API_KEY = "fake_secret_123456789";');
+  await fs.writeFile(path.join(root, 'app.js'), 'const API_KEY = "live_secret_123456789";');
   const result = await scanProject(root);
   assert.equal(result.secrets.length, 1);
   assert.match(result.secrets[0].preview, /redacted/);
@@ -57,4 +57,19 @@ test('rejects a file path instead of a project directory', async (t) => {
   const file = path.join(root, 'file.txt');
   await fs.writeFile(file, 'text');
   await assert.rejects(scanProject(file), /Target path is not a directory/);
+});
+
+test('ignores explicitly dummy credential values', async (t) => {
+  const root = await fixture(t);
+  await fs.writeFile(path.join(root, 'app.js'), 'const API_KEY = "fake_key_123456789";');
+  const result = await scanProject(root);
+  assert.equal(result.secrets.length, 0);
+});
+
+test('detects synthetic AWS-style key pattern', async (t) => {
+  const root = await fixture(t);
+  await fs.writeFile(path.join(root, 'app.js'), 'const value = "AKIA1234567890ABCDEF";');
+  const result = await scanProject(root);
+  assert.equal(result.secrets.length, 1);
+  assert.match(result.secrets[0].type, /AWS/);
 });
