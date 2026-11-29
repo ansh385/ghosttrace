@@ -4,15 +4,12 @@ import { renderTerminal, renderMarkdown } from '../src/report.js';
 import { writeFile } from 'node:fs/promises';
 
 const args = process.argv.slice(2);
-const command = args[0] ?? 'scan';
-const target = args[1] ?? '.';
-const flags = new Set(args.slice(2));
-
-if (command === '--help' || command === 'help') {
+if (args.includes('--help') || args.includes('help')) {
   console.log(`GhostTrace — local project health scanner
 
 Usage:
   ghosttrace scan [path] [--json] [--md]
+  ghosttrace [path] (shortcut for scan)
 
 Options:
   --json   Print JSON report
@@ -20,10 +17,12 @@ Options:
   --help   Show this help`);
   process.exit(0);
 }
-if (command !== 'scan') {
-  console.error(`Unknown command: ${command}\nRun ghosttrace --help.`);
-  process.exit(2);
-}
+
+const command = args[0] ?? 'scan';
+const isShortcut = command !== 'scan' && !command.startsWith('--');
+const target = isShortcut ? command : (args[1] && !args[1].startsWith('--') ? args[1] : '.');
+const flags = new Set(args.filter(arg => arg.startsWith('--')));
+
 try {
   const result = await scanProject(target);
   if (flags.has('--json')) console.log(JSON.stringify(result, null, 2));
@@ -33,6 +32,6 @@ try {
     console.log('\nSaved ghosttrace-report.md');
   }
 } catch (error) {
-  console.error(`GhostTrace failed: ${error.message}`);
+  console.error(`GhostTrace error: ${error.message}`);
   process.exit(1);
 }
