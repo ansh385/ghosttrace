@@ -3,7 +3,9 @@ import { scanProject } from '../src/scan.js';
 import { renderTerminal, renderMarkdown } from '../src/report.js';
 import { writeFile } from 'node:fs/promises';
 
-const args = process.argv.slice(2);\n\nif (args.includes('--version') || args.includes('-v')) {
+const args = process.argv.slice(2);
+
+if (args.includes('--version') || args.includes('-v')) {
   console.log('ghosttrace 1.0.0');
   process.exit(0);
 }
