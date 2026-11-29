@@ -1,5 +1,7 @@
 # GhostTrace
 
+**Version 1.0.0 — launch candidate**
+
 **Local-first CLI scanner for quick project-health and security signals.**
 
 GhostTrace scans a project folder and reports file inventory, stack hints, credential-like patterns, duplicate files, large files, environment-file presence, dependency signals, and a heuristic health score.
