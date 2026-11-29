@@ -1,6 +1,99 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
-const SKIP=new Set(['node_modules','.git','dist','build','coverage','.next','vendor','venv','.venv']);
-async function walk(root,dir,out){for(const e of await fs.readdir(dir,{withFileTypes:true})){if(SKIP.has(e.name))continue;const full=path.join(dir,e.name);if(e.isDirectory())await walk(root,full,out);else if(e.isFile()){const s=await fs.stat(full);out.push({path:path.relative(root,full).split(path.sep).join('/'),full,size:s.size});}}}
-export async function scanProject(input='.'){const root=path.resolve(input);if(!(await fs.stat(root)).isDirectory())throw new Error('Target must be a directory');const files=[];await walk(root,root,files);const paths=files.map(f=>f.path);const contents=new Map();for(const f of files){if(f.size>2000000)continue;if(/\.(js|jsx|ts|tsx|json|md|css|html|py|env|yaml|yml)$/i.test(f.path)){try{contents.set(f.path,await fs.readFile(f.full,'utf8'));}catch{}}}const secrets=[];for(const [file,txt] of contents){if(file.includes('.env.example')||file.includes('.env.sample'))continue;const lines=txt.split('\n');for(let i=0;i<lines.length;i++){const line=lines[i];if((line.toLowerCase().includes('api_key')||line.toLowerCase().includes('secret')||line.toLowerCase().includes('token'))&&line.includes('=')){secrets.push({file,line:i+1,type:'Possible credential assignment',preview:line.trim().slice(0,120)});}}}const hashes=new Map();for(const f of files){if(!f.size||f.size>2000000)continue;const h=crypto.createHash('sha1').update(await fs.readFile(f.full)).digest('hex');const g=hashes.get(h)||[];g.push(f.path);hashes.set(h,g);}const duplicateFiles=[...hashes.values()].filter(g=>g.length>1);const largeFiles=files.filter(f=>f.size>=512000).map(f=>({path:f.path,size:f.size}));let pkg={};try{pkg=JSON.parse(contents.get('package.json')||'{}')}catch{}const dep={...(pkg.dependencies||{}),...(pkg.devDependencies||{})};const unusedDependencies=Object.keys(dep).filter(n=>![...contents.values()].some(t=>t.includes(n)));const envFiles=files.filter(f=>f.path.startsWith('.env')&&!f.path.endsWith('.example')&&!f.path.endsWith('.sample')).map(f=>f.path);const gitDetected=await fs.access(path.join(root,'.git')).then(()=>true).catch(()=>false);const findings=[{label:'Possible exposed secrets',count:secrets.length},{label:'Duplicate file groups',count:duplicateFiles.length},{label:'Large files (500 KB+)',count:largeFiles.length},{label:'Environment files',count:envFiles.length},{label:'Possibly unused dependencies',count:unusedDependencies.length}];let healthScore=Math.max(0,100-Math.min(35,secrets.length*15)-Math.min(10,duplicateFiles.length*3)-Math.min(10,largeFiles.length*2)-Math.min(10,envFiles.length*5)-Math.min(15,unusedDependencies.length*2));const stack=[];if(paths.includes('package.json'))stack.push('Node.js');if(paths.some(p=>p.includes('vite.config.')))stack.push('Vite');if(paths.some(p=>p.includes('next.config.')))stack.push('Next.js');if(paths.includes('tsconfig.json'))stack.push('TypeScript');if(paths.includes('requirements.txt')||paths.includes('pyproject.toml'))stack.push('Python');return {scannedAt:new Date().toISOString(),root,projectName:pkg.name||path.basename(root),files:files.length,totalBytes:files.reduce((s,f)=>s+f.size,0),stack,dependencies:Object.keys(dep).length,gitDetected,healthScore,findings,secrets,unresolvedImports:[],unusedDependencies,duplicateFiles,largeFiles,envFiles};}
+
+const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'coverage', '.next', 'vendor', 'venv', '.venv']);
+
+async function walk(root, dir, out) {
+  for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+    if (SKIP.has(entry.name)) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) await walk(root, full, out);
+    else if (entry.isFile()) {
+      const stat = await fs.stat(full);
+      out.push({ path: path.relative(root, full).split(path.sep).join('/'), full, size: stat.size });
+    }
+  }
+}
+
+export async function scanProject(input = '.') {
+  const root = path.resolve(input);
+  let rootStat;
+  try {
+    rootStat = await fs.stat(root);
+  } catch (error) {
+    if (error.code === 'ENOENT') throw new Error('Project path does not exist.');
+    if (error.code === 'EACCES') throw new Error('Access denied to project path.');
+    throw new Error('Unable to access project path.');
+  }
+  if (!rootStat.isDirectory()) throw new Error('Target path is not a directory.');
+
+  const files = [];
+  await walk(root, root, files);
+  const paths = files.map(file => file.path);
+  const contents = new Map();
+
+  for (const file of files) {
+    if (file.size > 2_000_000) continue;
+    if (/\.(js|jsx|ts|tsx|json|md|css|html|py|env|yaml|yml)$/i.test(file.path)) {
+      try { contents.set(file.path, await fs.readFile(file.full, 'utf8')); } catch {}
+    }
+  }
+
+  const secrets = [];
+  const secretPattern = /(?:api[_-]?key|secret|token|password|passwd)\s*[:=]\s*["']([^"']{8,})["']|(?:api[_-]?key|secret|token|password|passwd)\s*[:=]\s*([^\s"'\x60;]{8,})/ig;
+  for (const [file, text] of contents) {
+    if (/\.env\.(example|sample)$/i.test(file) || /(?:^|\/)example\.(?:js|ts)$/i.test(file)) continue;
+    const lines = text.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      secretPattern.lastIndex = 0;
+      const match = secretPattern.exec(line);
+      if (!match) continue;
+      const value = (match[1] || match[2] || '').trim();
+      if (/^(?:your[_-]?|replace[_-]?me|placeholder|example|test|dummy|changeme|xxxx)/i.test(value)) continue;
+      if (/^(?:true|false|null|undefined)$/i.test(value)) continue;
+      secrets.push({ file, line: i + 1, type: 'Possible credential assignment', preview: line.trim().slice(0, 120) });
+    }
+  }
+
+  const hashes = new Map();
+  for (const file of files) {
+    if (!file.size || file.size > 2_000_000) continue;
+    const hash = crypto.createHash('sha1').update(await fs.readFile(file.full)).digest('hex();
+    const group = hashes.get(hash) || [];
+    group.push(file.path);
+    hashes.set(hash, group);
+  }
+  const duplicateFiles = [...hashes.values()].filter(group => group.length > 1);
+  const largeFiles = files.filter(file => file.size >= 512_000).map(file => ({ path: file.path, size: file.size }));
+
+  let pkg = {};
+  try { pkg = JSON.parse(contents.get('package.json') || '{}'); } catch {}
+  const dependencies = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
+  const unusedDependencies = Object.keys(dependencies).filter(name => ![...contents.values()].some(text => text.includes(name)));
+  const envFiles = files.filter(file => file.path.split('/').at(-1).startsWith('.env') && !/\.(example|sample)$/i.test(file.path)).map(file => file.path);
+  const gitDetected = await fs.access(path.join(root, '.git')).then(() => true).catch(() => false);
+
+  const findings = [
+    { label: 'Possible exposed secrets', count: secrets.length },
+    { label: 'Duplicate file groups', count: duplicateFiles.length },
+    { label: 'Large files (500 KB+)', count: largeFiles.length },
+    { label: 'Environment files', count: envFiles.length },
+    { label: 'Possibly unused dependencies', count: unusedDependencies.length }
+  ];
+  const healthScore = Math.max(0, 100 - Math.min(35, secrets.length * 15) - Math.min(10, duplicateFiles.length * 3) - Math.min(10, largeFiles.length * 2) - Math.min(10, envFiles.length * 5) - Math.min(15, unusedDependencies.length * 2));
+  const stack = [];
+  if (paths.includes('package.json')) stack.push('Node.js');
+  if (paths.some(file => file.includes('vite.config.')) stack.push('Vite');
+  if (paths.some(file => file.includes('next.config.')) stack.push('Next.js');
+  if (paths.includes('tsconfig.json')) stack.push('TypeScript');
+  if (paths.includes('requirements.txt') || paths.includes('pyproject.toml')) stack.push('Python');
+
+  return {
+    scannedAt: new Date().toISOString(), root, projectName: pkg.name || path.basename(root),
+    files: files.length, totalBytes: files.reduce((sum, file) => sum + file.size, 0),
+    stack, dependencies: Object.keys(dependencies).length, gitDetected, healthScore, findings,
+    secrets, unresolvedImports: [], unusedDependencies, duplicateFiles, largeFiles, envFiles
+  };
+}
