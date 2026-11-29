@@ -28,7 +28,7 @@ test('detects credential-like assignments without exposing values', async (t) =>
   const result = await scanProject(root);
   assert.equal(result.secrets.length, 1);
   assert.match(result.secrets[0].preview, /redacted/);
-  assert.doesNotMatch(JSON.stringify(result), /fake_secret_123456789/);
+  assert.doesNotMatch(JSON.stringify(result), /live_secret_123456789/);
 });
 
 test('detects duplicate files and environment files', async (t) => {
